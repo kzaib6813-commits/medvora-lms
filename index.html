@@ -376,6 +376,16 @@ window.onclick = function(event) {
   }
 }
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+const SUPABASE_URL = agwmbgzxxizuxrtfshki
+const SUPABASE_KEY = sb_publishable_jxuITR46Wun0yc7Vt7ZUSg_eHQq5lEf
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
 </body>
   </html>
