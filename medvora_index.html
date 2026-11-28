@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medvora — Learn. Practice. Progress.</title>
+<style>
+:root{--red:#c83d4b;--red2:#e66b73;--ink:#282b32;--muted:#707782;--bg:#fff8f8;--line:#f0dfe1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0}
+.brand{font-weight:800;font-size:22px;color:var(--red);letter-spacing:.2px}.brand span{color:#343944}
+main{max-width:900px;margin:0 auto;padding:24px 16px}
+.hero{background:linear-gradient(135deg,#fff,#fff0f1);border:1px solid var(--line);border-radius:24px;padding:26px 20px;margin-bottom:20px}
+.hero h1{font-size:clamp(28px,6vw,42px);margin:0 0 8px;line-height:1.15}.hero h1 em{color:var(--red);font-style:normal}
+.hero p{color:var(--muted);margin:0 0 18px}.pill{display:inline-block;background:#ffe5e7;color:#a92f3b;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;margin-bottom:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 4px 16px #83212a0a}
+h2{font-size:21px;margin:0 0 12px}input{width:100%;padding:13px 14px;border:1px solid #e6d6d8;border-radius:12px;margin:7px 0;font-size:16px;background:#fff}
+button{border:0;border-radius:12px;padding:13px 16px;background:var(--red);color:white;font-weight:700;font-size:15px;cursor:pointer;width:100%;margin-top:8px}
+button.secondary{background:#fff;color:var(--red);border:1px solid #efc9ce}button.small{width:auto;padding:8px 12px;margin:0}
+.switch{color:var(--muted);font-size:14px;text-align:center;margin-top:12px}.switch a{color:var(--red);font-weight:700;cursor:pointer}
+.notice{font-size:13px;color:var(--muted);margin-top:10px}.status{padding:10px;border-radius:10px;margin:10px 0;display:none;font-size:14px}.status.show{display:block}.status.error{background:#fff0f0;color:#a92f3b}.status.ok{background:#effaf3;color:#247044}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.course{background:#fff;border:1px solid var(--line);padding:16px;border-radius:16px}.course .emoji{font-size:26px}.course h3{margin:8px 0 4px;font-size:17px}.course p{margin:0;color:var(--muted);font-size:13px}
+.hidden{display:none!important}.welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px}
+</style>
+</head>
+<body>
+<header><div class="brand">✚ <span>Medvora</span></div><button class="small secondary hidden" id="logoutBtn" onclick="logout()">Log out</button></header>
+<main>
+<section class="hero"><span class="pill">MEDICAL LEARNING HUB</span><h1>Learn. <em>Practice.</em><br>Progress.</h1><p>A focused space for medical students to learn core subjects and keep moving forward.</p></section>
+<div id="authArea">
+<section class="card" id="signupBox"><h2>Create your student account</h2>
+<div id="signupStatus" class="status"></div>
+<input id="fullName" autocomplete="name" placeholder="Full name">
+<input id="signupEmail" autocomplete="email" type="email" placeholder="Email address">
+<input id="signupPassword" autocomplete="new-password" type="password" placeholder="Password (at least 6 characters)">
+<button onclick="signup()">Create account</button>
+<p class="switch">Already registered? <a onclick="showLogin()">Log in</a></p>
+<p class="notice">Use your own email. Email verification may be required before login.</p></section>
+<section class="card hidden" id="loginBox"><h2>Student login</h2>
+<div id="loginStatus" class="status"></div>
+<input id="loginEmail" autocomplete="email" type="email" placeholder="Email address">
+<input id="loginPassword" autocomplete="current-password" type="password" placeholder="Password">
+<button onclick="login()">Log in</button>
+<p class="switch">New to Medvora? <a onclick="showSignup()">Create an account</a></p></section>
+</div>
+<section id="dashboard" class="hidden">
+<section class="card welcome"><div><h2 id="welcomeText">Welcome to Medvora</h2><p class="notice">Your learning dashboard</p></div></section>
+<h2>Explore your subjects</h2><div class="grid">
+<div class="course"><div class="emoji">🫀</div><h3>Anatomy</h3><p>Structure of the human body</p></div>
+<div class="course"><div class="emoji">🧠</div><h3>Physiology</h3><p>How body systems function</p></div>
+<div class="course"><div class="emoji">💊</div><h3>Pharmacology</h3><p>Medicines and their actions</p></div>
+<div class="course"><div class="emoji">🔬</div><h3>Pathology</h3><p>Understanding disease</p></div>
+</div><section class="card" style="margin-top:16px"><h2>Coming next</h2><p class="notice">Lessons, quizzes, progress tracking, and instructor tools will be added in future updates.</p></section>
+</section>
+</main>
+<footer>Medvora · Learn. Practice. Progress.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Replace only with your Supabase Project URL and Publishable key.
+// Never put a Supabase Secret/service_role key in this website.
+const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL";
+const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY";
+let sb = null;
+if (SUPABASE_URL.startsWith("https://") && SUPABASE_KEY.startsWith("sb_publishable_")) {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}
+function showStatus(id,msg,isError=false){const el=document.getElementById(id);el.textContent=msg;el.className="status show "+(isError?"error":"ok")}
+function showLogin(){document.getElementById("signupBox").classList.add("hidden");document.getElementById("loginBox").classList.remove("hidden")}
+function showSignup(){document.getElementById("loginBox").classList.add("hidden");document.getElementById("signupBox").classList.remove("hidden")}
+function checkConfig(){if(!sb){showStatus("signupStatus","Supabase setup is not finished yet. Add your Project URL and Publishable key in the code.",true);return false}return true}
+async function signup(){if(!checkConfig())return;const name=document.getElementById("fullName").value.trim(),email=document.getElementById("signupEmail").value.trim(),password=document.getElementById("signupPassword").value;if(!name||!email||password.length<6){showStatus("signupStatus","Please enter your name, email, and a password of at least 6 characters.",true);return}const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name}}});if(error){showStatus("signupStatus",error.message,true);return}if(data.session){showDashboard(name)}else{showStatus("signupStatus","Account created. Check your email for a verification link, then log in.")}}
+async function login(){if(!checkConfig())return;const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;if(!email||!password){showStatus("loginStatus","Enter your email and password.",true);return}const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){showStatus("loginStatus",error.message,true);return}showDashboard(data.user.user_metadata?.full_name||"Student")}
+function showDashboard(name){document.getElementById("authArea").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");document.getElementById("logoutBtn").classList.remove("hidden");document.getElementById("welcomeText").textContent="Welcome, "+name+"!"}
+async function logout(){if(sb)await sb.auth.signOut();document.getElementById("dashboard").classList.add("hidden");document.getElementById("authArea").classList.remove("hidden");document.getElementById("logoutBtn").classList.add("hidden");showSignup()}
+async function restoreSession(){if(!sb)return;const {data}=await sb.auth.getSession();if(data.session){showDashboard(data.session.user.user_metadata?.full_name||"Student")}}
+restoreSession();
+</script>
+</body>
+</html>
